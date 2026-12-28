@@ -72,7 +72,7 @@ More generally, `pairs(p)` returns values `i => aᵢ` where the polynomial has t
 The `firstindex` method refers to the lowest stored basis index, which due to offsets need not be `0`. It will be no smaller than `Polynomials.minimumexponent`, which is the smalled allowed index for the polynomial type. The `lastindex` method refers to the last basis index. If the type allows trailing zeros (like `ImmutablePolynomial`) this will differ from the value returned by `degree`.
 
 The `getindex(p,i)` method returns `p_i` or zero when out of bounds (if the element type of the polynomial has `zero(T)` defined).
-For mutable polynomials, the `setindex!(p, val, i)` method sets `p[i]` to `val`. This may extend  the underlying storage container for some polynomial types. For `ImmutablePolynomial` the `@set!` macro from `Setfield` can be used with the typical `setindex!` notation.
+For mutable polynomials, the `setindex!(p, val, i)` method sets `p[i]` to `val`. This may extend  the underlying storage container for some polynomial types. For `ImmutablePolynomial` the `@reset` macro from `Accessors` (or `@set!` from `Setfield`) can be used with the typical `setindex!` notation.
 
 The `map(fn, p)` method maps `fn` over the coefficients and returns a polynomial with the same polynomial type as `p`.
 

@@ -125,7 +125,7 @@ _zeros(::Type{<:AbstractDenseUnivariatePolynomial}, z::T, N) where {T} = fill(z,
 _set(c::Vector, i, val)  = (c[i] = val; c)
 _set(c::AbstractDict, i, val)  = (c[i] = val; c)
 function _set(c::Tuple, i, val)
-    @set! c[i] = val
+    @reset c[i] = val
     c
 end
 

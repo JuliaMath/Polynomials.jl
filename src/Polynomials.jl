@@ -7,7 +7,7 @@ module Polynomials
 
 using LinearAlgebra
 import Base: evalpoly
-using Setfield
+using Accessors: @reset
 using SparseArrays
 using OrderedCollections
 

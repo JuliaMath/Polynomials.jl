@@ -8,7 +8,7 @@ This polynomial type uses an `NTuple{N,T}` to store the coefficients of a polyno
 For type stability, these polynomials may have trailing zeros. For example, the polynomial `p-p` will have the same size
 coefficient tuple as `p`. The `chop` function will trim off trailing zeros, when desired.
 
-Immutable is a bit of a misnomer, as using the `@set!` macro from `Setfield.jl` one can modify elements, as in `@set! p[i] = value`.
+Immutable is a bit of a misnomer, as using the `@reset` macro from `Accessors.jl` one can modify elements, as in `@reset p[i] = value` (`@set!` from `Setfield.jl` also works).
 """
 struct ImmutableDensePolynomial{B,T,X,N} <: AbstractDenseUnivariatePolynomial{B,T,X}
     coeffs::NTuple{N,T}
@@ -188,7 +188,7 @@ function _truncate!(p::ImmutableDensePolynomial{B,T,X,N};
     thresh = max_coeff * rtol + atol
     for (i,pᵢ) ∈ pairs(ps)
         if abs(pᵢ) <= thresh
-            @set! ps[i] = zero(T)
+            @reset ps[i] = zero(T)
         end
     end
     ImmutableDensePolynomial{B,T,X,N}(ps)
@@ -228,16 +228,16 @@ function Base.getindex(p::ImmutableDensePolynomial{B,T,X,N}, i::Int) where {B,T,
     p.coeffs[i + offset(p)]
 end
 
-# need to call with Setfield as in
-# @set! p[i] = value
+# need to call with Accessors as in
+# @reset p[i] = value
 function Base.setindex(p::ImmutableDensePolynomial{B,T,X,N}, value, i::Int) where {B,T,X,N}
     ps = p.coeffs
-    @set! ps[i] = value
+    @reset ps[i] = value
     ImmutableDensePolynomial{B,T,X,N}(ps)
 end
 
 Base.setindex!(p::ImmutableDensePolynomial, value, i::Int) =
-    throw(ArgumentError("Use the `@set!` macro from `Setfield` to mutate coefficients."))
+    throw(ArgumentError("Use `@reset` from Accessors.jl (or `@set!` from Setfield.jl) to mutate coefficients."))
 
 
 # can't promote to same N if trailing zeros
@@ -277,7 +277,7 @@ end
 
 function basis(P::Type{<:ImmutableDensePolynomial{B}}, i::Int) where {B}
     xs = _zeros(P, zero(eltype(P)), i + 1)
-    @set! xs[end] = 1
+    @reset xs[end] = 1
     ImmutableDensePolynomial{B,eltype(P),indeterminate(P)}(xs)
 end
 
