@@ -188,7 +188,7 @@ function _truncate!(p::ImmutableDensePolynomial{B,T,X,N};
     thresh = max_coeff * rtol + atol
     for (i,pᵢ) ∈ pairs(ps)
         if abs(pᵢ) <= thresh
-            @reset ps[i] = zero(T)
+            ps = Base.setindex(ps, zero(T), i)
         end
     end
     ImmutableDensePolynomial{B,T,X,N}(ps)
@@ -228,12 +228,10 @@ function Base.getindex(p::ImmutableDensePolynomial{B,T,X,N}, i::Int) where {B,T,
     p.coeffs[i + offset(p)]
 end
 
-# need to call with Accessors as in
-# @reset p[i] = value
+# used by `@reset p[i] = value` (Accessors.jl) and `@set! p[i] = value` (Setfield.jl)
 function Base.setindex(p::ImmutableDensePolynomial{B,T,X,N}, value, i::Int) where {B,T,X,N}
     ps = p.coeffs
-    @reset ps[i] = value
-    ImmutableDensePolynomial{B,T,X,N}(ps)
+    ImmutableDensePolynomial{B,T,X,N}(Base.setindex(ps, value, i))
 end
 
 Base.setindex!(p::ImmutableDensePolynomial, value, i::Int) =
@@ -277,7 +275,7 @@ end
 
 function basis(P::Type{<:ImmutableDensePolynomial{B}}, i::Int) where {B}
     xs = _zeros(P, zero(eltype(P)), i + 1)
-    @reset xs[end] = 1
+    xs = Base.setindex(xs, 1, lastindex(xs))
     ImmutableDensePolynomial{B,eltype(P),indeterminate(P)}(xs)
 end
 
