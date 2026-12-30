@@ -178,9 +178,22 @@ end
     c1 = ChebyshevT([1, 2, 3])
     c2 = ChebyshevT([3, 2, 1])
     @test gcd(c1, c2) ≈ ChebyshevT(6)
+
+    # zero polynomial
+    z = zero(ChebyshevT{Int})
+    @test iszero(z * c1)
+    @test iszero(c1 * z)
+    @test iszero(z * z)
+    @test iszero(z^2)
+    @test divrem(z, c1) == (zero(ChebyshevT{Float64}), zero(ChebyshevT{Float64}))
+    @test_throws DivideError divrem(c1, z)
+    @test_throws DivideError divrem(z, z)
 end
 
 @testset "integrals derivatives" begin
+    @test iszero(integrate(zero(ChebyshevT{Int})))
+    @test integrate(zero(ChebyshevT{Int}), 2) == ChebyshevT([2.0])
+
     c1 = one(ChebyshevT{Int})
     @test integrate(c1) == ChebyshevT([0, 1])
     for k in [-3, 0, 2]

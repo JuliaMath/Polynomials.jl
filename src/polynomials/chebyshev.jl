@@ -149,6 +149,10 @@ end
 
 # product
 function Base.:*(p1::MutableDensePolynomial{B,T,X}, p2::MutableDensePolynomial{B,T,X}) where {B<:ChebyshevTBasis,T,X}
+    if iszero(p1) || iszero(p2)
+        U = typeof(one(T) / 2)
+        return MutableDensePolynomial{B,U,X}(U[])
+    end
     z1 = _c_to_z(coeffs(p1))
     z2 = _c_to_z(coeffs(p2))
     prod = fastconv(z1, z2)
@@ -186,6 +190,7 @@ function integrate(p::P) where {B<:ChebyshevTBasis,T,X,P<:MutableDensePolynomial
     if hasnan(p)
         return Q([NaN])
     end
+    iszero(p) && return zero(Q)
     n = degree(p) + 1
     if n == 1
         return Q([zero(R), p[0]])
@@ -234,6 +239,7 @@ end
 function Base.divrem(num::ChebyshevT{T,X},
                      den::ChebyshevT{S,Y}) where {T,X,S,Y}
     assert_same_variable(num, den)
+    iszero(den) && throw(DivideError())
     n = degree(num)
     m = degree(den)
 
