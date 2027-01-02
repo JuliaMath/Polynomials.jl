@@ -1390,6 +1390,14 @@ end
 
         @test norm(P([1., 2.])) == norm([1., 2.])
         @test norm(P([1., 2.]), 1) == norm([1., 2.], 1)
+        @test norm(zero(P{Float64}), Inf) == 0
+
+        # the zero polynomial
+        @test zero(P{Float64})^0 == one(P{Float64})
+        for q ∈ (0 * P([1.0, 2.0]), P([1.0, 2.0]) * zero(P{Float64}))
+            @test q == zero(P{Float64})
+            @test degree(q) == degree(zero(P{Float64}))
+        end
     end
 
 

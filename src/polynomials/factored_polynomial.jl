@@ -45,8 +45,10 @@ struct FactoredPolynomial{T <: Number, X} <: AbstractPolynomial{T, X}
     end
     function FactoredPolynomial{T, X}(cs::AbstractDict{T,Int}, c=one(T)) where {T, X}
         D = OrderedDict{T,Int}()
-        for (k,v) ∈ cs
-            v > 0 && (D[k] = v)
+        if !iszero(T(c)) # the zero polynomial has no roots
+            for (k,v) ∈ cs
+                v > 0 && (D[k] = v)
+            end
         end
         FactoredPolynomial{T,X}(Val(false), D,T(c))
     end
