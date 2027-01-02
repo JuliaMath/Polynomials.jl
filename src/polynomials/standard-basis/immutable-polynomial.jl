@@ -116,7 +116,7 @@ end
 # This is not inferable, as `n` is not a compile time constant
 Base.:^(p::ImmutablePolynomial, n::Integer) = immutable_power(p, n)
 function immutable_power(p::ImmutablePolynomial{T,X,N}, n::Integer) where {T,X,N}
-    iszero(p) && return p
+    iszero(p) && return iszero(n) ? one(p) : p
     isone(N) && return ImmutablePolynomial{T,X,1}(p[0]^n)
     qs =  (PnPolynomial(p)^n).coeffs
     m = length(qs)

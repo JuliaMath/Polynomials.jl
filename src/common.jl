@@ -516,7 +516,7 @@ Linear Algebra =#
 Calculates the p-norm of the polynomial's coefficients
 """
 function LinearAlgebra.norm(q::AbstractPolynomial{T,X}, p::Real = 2) where {T,X}
-    iszero(q) && return zero(real(T))^(1/p)
+    iszero(q) && return norm(zero(real(T)), p)
     return norm(values(q), p)
 end
 
