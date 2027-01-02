@@ -652,12 +652,14 @@ end
 ## More accurate fitting for higher degree polynomials
 
 """
-    polyfitA(x, y, n=length(x)-1; var=:x)
-    fit(ArnoldiFit, x, y, n=length(x)-1; var=:x)
+    polyfitA(x, y, n=length(x)-1; [weights], var=:x)
+    fit(ArnoldiFit, x, y, n=length(x)-1; [weights], var=:x)
 
 Fit a degree ``n`` or less polynomial through the points ``(x_i, y_i)`` using Arnoldi orthogonalization of the Vandermonde matrix.
 
 The use of a Vandermonde matrix to fit a polynomial to data is exponentially ill-conditioned for larger values of ``n``. The Arnoldi orthogonalization fixes this problem.
+
+The `weights` are those of [`fit`](@ref).
 
 This representation is useful for *evaluating* the polynomial, but does not lend itself to other polynomial manipulations.
 
@@ -709,7 +711,7 @@ Polynomials.norm(q-p, Inf) # 2.2168933355715126e-12 # promotes `q` to `Polynomia
 To manipulate the fitted polynomial, conversion is necessary. Conversion can lead to wildly divergent polynomials when n is large.
 
 """
-function polyfitA(x, y, n::Int=length(x)-1; var=Var(:x))
+function polyfitA(x, y, n::Int=length(x)-1; weights=nothing, var=Var(:x))
     m = length(x)
     T = float(promote_type(eltype(x), eltype(y)))
     Q = ones(T, m, n+1)
@@ -730,7 +732,7 @@ function polyfitA(x, y, n::Int=length(x)-1; var=Var(:x))
         H[k+1,k] = norm(q)/sqrt(m)
         Q[:,k+1] .= q ./ H[k+1,k]
     end
-    d = Q \ y
+    d = isnothing(weights) ? Q \ y : _wlstsq(Q, y, weights)
     ArnoldiFit{eltype(d),Symbol(var)}(d, H)
 end
 
@@ -809,10 +811,10 @@ Base.show(io::IO, mimetype::MIME"text/plain", p::ArnoldiFit) = print(io, "Arnold
 
 evalpoly(x, p::ArnoldiFit) = polyvalA(p.coeffs, p.H, x)
 
-function fit(::Type{ArnoldiFit}, x::AbstractVector{T}, y::AbstractVector{T}, deg::Int=length(x)-1;  var=:x, kwargs...) where{T}
+function fit(::Type{ArnoldiFit}, x::AbstractVector{T}, y::AbstractVector{T}, deg::Int=length(x)-1; weights=nothing, var=:x) where{T}
     xy = _narrow_eltype(x, y)
-    isnothing(xy) || return fit(ArnoldiFit, xy..., deg; var=var, kwargs...)
-    polyfitA(x, y, deg; var=var)
+    isnothing(xy) || return fit(ArnoldiFit, xy..., deg; weights=weights, var=var)
+    polyfitA(x, y, deg; weights=weights, var=var)
 end
 
 Base.convert(::Type{P}, p::ArnoldiFit{T,X}) where {P <: AbstractPolynomial,T,X} = p(variable(P,indeterminate(p)))
