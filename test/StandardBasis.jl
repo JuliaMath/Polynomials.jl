@@ -779,6 +779,9 @@ end
     # cs = numpy.polynomial.polynomial.polyfit(x, y, 4, w=wts)
     cs = [0.0006441172319036863, 0.985961582190304, 0.04999233434370933, -0.23162369757680354, 0.036864056406570644]
     @test maximum(abs, coeffs(fit(x, y, 4, weights=wts.^2)) - cs) <= sqrt(eps())
+    for W in (wts.^2, diagm(0 => wts.^2))
+        @test fit(ArnoldiFit, x, y, 4, weights=W).(x) ≈ fit(Polynomial, x, y, 4, weights=W).(x)
+    end
 
     # abstractly-typed data is narrowed to the type of its values before solving
     x, y = Number[1,2,3,4], Number[2,3,1,5]
